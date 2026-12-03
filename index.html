@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compara tu cuota de libranza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#ffffff;--ink:#0f2a43;--muted:#52667a;--line:#d5dee8;--accent:#f2b705;--accent-ink:#1b1400;--good:#0f7a52;--warn:#a4380f;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0c1722;--card:#13232f;--ink:#e8eff6;--muted:#9bb0c3;--line:#26394a;--accent:#f2b705;--accent-ink:#1b1400;--good:#4cd6a0;--warn:#ff9a73;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1722;--card:#13232f;--ink:#e8eff6;--muted:#9bb0c3;--line:#26394a;--accent:#f2b705;--accent-ink:#1b1400;--good:#4cd6a0;--warn:#ff9a73;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:clamp(1.7rem,6vw,2.3rem);line-height:1.1;font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
+.lead{color:var(--muted);margin:0 0 22px;max-width:46ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+input[type=number],input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input[type=range]{width:100%;accent-color:var(--accent);margin-top:6px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{border-color:var(--ink)}
+.big-label{color:var(--muted);font-size:.92rem;margin:0}
+.big{font-size:clamp(2.4rem,11vw,3.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:2px 0 12px;font-variant-numeric:tabular-nums}
+.rows{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row span:first-child{color:var(--muted)}
+.diff{font-weight:800;margin:12px 0 0}
+.good{color:var(--good)}.warn{color:var(--warn)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--muted)}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;background:var(--accent);color:var(--accent-ink);padding:14px 18px;border-radius:12px;margin-top:14px}
+.btn:hover{filter:brightness(1.05)}
+.msg{min-height:1.3em;color:var(--warn);font-size:.9rem;margin:8px 0 0}
+.fine{color:var(--muted);font-size:.82rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 4px}
+@media (max-width:440px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Compara tu cuota de libranza</h1>
+  <p class="lead">Mueve los valores y mira cuánto cambia tu cuota mensual con otra tasa. Si quieres que revisemos tu caso, escríbenos por WhatsApp.</p>
+
+  <section class="card" aria-label="Datos de la simulación">
+    <div class="grid">
+      <div class="full">
+        <label for="montoN">Saldo o monto del crédito (COP)</label>
+        <input type="number" id="montoN" min="1000000" max="300000000" step="100000" inputmode="numeric">
+        <input type="range" id="montoR" min="1000000" max="200000000" step="500000" aria-label="Deslizador de monto">
+      </div>
+      <div class="full">
+        <label for="plazoN">Plazo restante (meses)</label>
+        <input type="number" id="plazoN" min="6" max="180" step="1" inputmode="numeric">
+        <input type="range" id="plazoR" min="6" max="180" step="1" aria-label="Deslizador de plazo">
+      </div>
+      <div>
+        <label for="tasaA">Tu tasa actual (% mensual)</label>
+        <input type="text" id="tasaA" inputmode="decimal" autocomplete="off" placeholder="1,9">
+      </div>
+      <div>
+        <label for="tasaB">Tasa a comparar (% mensual)</label>
+        <input type="text" id="tasaB" inputmode="decimal" autocomplete="off" placeholder="1,5">
+      </div>
+    </div>
+  </section>
+
+  <section class="card hero" aria-live="polite" aria-label="Resultado">
+    <p class="big-label">Cuota mensual con la tasa a comparar</p>
+    <p class="big" id="cuotaB">—</p>
+    <div class="rows">
+      <div class="row"><span>Cuota con tu tasa actual</span><span id="cuotaA">—</span></div>
+      <div class="row"><span>Total a pagar con la tasa a comparar</span><span id="totalB">—</span></div>
+      <div class="row"><span>Total a pagar con tu tasa actual</span><span id="totalA">—</span></div>
+    </div>
+    <p class="diff" id="diff"></p>
+  </section>
+
+  <section class="card" aria-label="Contacto">
+    <h2>¿Quieres que revisemos tu caso?</h2>
+    <p class="fine" style="margin-bottom:14px">Te escribimos por WhatsApp con opciones de entidades vigiladas. Sin compromiso.</p>
+    <div class="grid">
+      <div class="full">
+        <label for="nombre">Tu nombre</label>
+        <input type="text" id="nombre" autocomplete="name">
+      </div>
+      <div class="full">
+        <label for="pagaduria">Pagaduría o entidad donde trabajas</label>
+        <input type="text" id="pagaduria" placeholder="Ej.: Secretaría de Educación, pensionado">
+      </div>
+    </div>
+    <label class="check" style="margin-top:14px"><input type="checkbox" id="auth"><span>Autorizo el tratamiento de mis datos para que me contacten sobre esta consulta. Puedo pedir que los borren en cualquier momento.</span></label>
+    <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <p class="msg" id="msg" role="alert"></p>
+  </section>
+
+  <p class="fine">Los valores son una simulación ilustrativa con cuota fija. No son una oferta de crédito ni asesoría financiera, y no somos una entidad financiera. La tasa y las condiciones reales las define cada entidad. Solo se envía por WhatsApp lo que tú escribes aquí; esta página no guarda datos.</p>
+</main>
+
+<script>
+(function(){
+  var WA_NUMBER = "573001387025"; // Reemplazar por el número de WhatsApp Business, con código de país y sin signos
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0}).format(Math.round(n)); };
+  var cuota = function(P,i,n){ if(!P||!n) return 0; if(i<=0) return P/n; return P*i/(1-Math.pow(1+i,-n)); };
+
+  $("montoN").value = 40000000; $("montoR").value = 40000000;
+  $("plazoN").value = 96; $("plazoR").value = 96;
+  $("tasaA").value = "1,9"; $("tasaB").value = "1,5";
+
+  function num(id){ return parseFloat(String($(id).value).replace(",", ".")) || 0; }
+  function state(){
+    return {
+      P: Math.max(0, +$("montoN").value || 0),
+      n: Math.max(1, Math.round(+$("plazoN").value || 1)),
+      a: Math.max(0, num("tasaA")),
+      b: Math.max(0, num("tasaB"))
+    };
+  }
+
+  function render(){
+    var s = state();
+    var cA = cuota(s.P, s.a/100, s.n), cB = cuota(s.P, s.b/100, s.n);
+    $("cuotaA").textContent = fmt(cA);
+    $("cuotaB").textContent = fmt(cB);
+    $("totalA").textContent = fmt(cA*s.n);
+    $("totalB").textContent = fmt(cB*s.n);
+    var d = cA - cB, t = d*s.n, el = $("diff");
+    if(Math.abs(d) < 1){ el.textContent = "Con estas tasas la cuota es igual."; el.className = "diff"; }
+    else if(d > 0){ el.textContent = "Pagarías " + fmt(d) + " menos al mes (" + fmt(t) + " en total)."; el.className = "diff good"; }
+    else { el.textContent = "Pagarías " + fmt(-d) + " más al mes (" + fmt(-t) + " en total)."; el.className = "diff warn"; }
+    updateLink();
+  }
+
+  function updateLink(){
+    var s = state();
+    var txt = "Hola, quiero que revisen mi caso de libranza.\n" +
+      "Nombre: " + $("nombre").value.trim() + "\n" +
+      "Pagaduría: " + $("pagaduria").value.trim() + "\n" +
+      "Saldo: " + fmt(s.P) + "\nPlazo: " + s.n + " meses\n" +
+      "Tasa actual: " + s.a + "% mensual\nTasa a comparar: " + s.b + "% mensual";
+    $("wa").href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(txt);
+  }
+
+  function link(n, r, clamp){
+    $(r).addEventListener("input", function(){ $(n).value = $(r).value; render(); });
+    $(n).addEventListener("input", function(){ var v = +$(n).value; if(v >= +$(r).min && v <= +$(r).max) $(r).value = v; render(); });
+  }
+  link("montoN","montoR"); link("plazoN","plazoR");
+  ["tasaA","tasaB","nombre","pagaduria"].forEach(function(id){ $(id).addEventListener("input", render); });
+
+  $("wa").addEventListener("click", function(e){
+    var m = $("msg"); m.textContent = "";
+    if(!$("nombre").value.trim()){ e.preventDefault(); m.textContent = "Escribe tu nombre para continuar."; $("nombre").focus(); return; }
+    if(!$("auth").checked){ e.preventDefault(); m.textContent = "Marca la autorización de datos para continuar."; return; }
+    if(WA_NUMBER.indexOf("X") !== -1){ e.preventDefault(); m.textContent = "El número de WhatsApp aún no está configurado."; }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
